@@ -875,7 +875,9 @@ U32 ZSTD_btGetAllMatches_internal(
 
 GEN_ZSTD_BT_GET_ALL_MATCHES(noDict)
 GEN_ZSTD_BT_GET_ALL_MATCHES(extDict)
+#ifndef ZSTD_EXCLUDE_DICTMATCHSTATE_BLOCK_COMPRESSORS
 GEN_ZSTD_BT_GET_ALL_MATCHES(dictMatchState)
+#endif
 
 #define ZSTD_BT_GET_ALL_MATCHES_ARRAY(dictMode)  \
     {                                            \
@@ -891,7 +893,11 @@ ZSTD_selectBtGetAllMatches(ZSTD_MatchState_t const* ms, ZSTD_dictMode_e const di
     ZSTD_getAllMatchesFn const getAllMatchesFns[3][4] = {
         ZSTD_BT_GET_ALL_MATCHES_ARRAY(noDict),
         ZSTD_BT_GET_ALL_MATCHES_ARRAY(extDict),
+#ifndef ZSTD_EXCLUDE_DICTMATCHSTATE_BLOCK_COMPRESSORS
         ZSTD_BT_GET_ALL_MATCHES_ARRAY(dictMatchState)
+#else
+        { NULL, NULL, NULL, NULL }
+#endif
     };
     U32 const mls = BOUNDED(3, ms->cParams.minMatch, 6);
     assert((U32)dictMode < 3);
@@ -1536,12 +1542,14 @@ size_t ZSTD_compressBlock_btultra2(
 #endif
 
 #ifndef ZSTD_EXCLUDE_BTOPT_BLOCK_COMPRESSOR
+#ifndef ZSTD_EXCLUDE_DICTMATCHSTATE_BLOCK_COMPRESSORS
 size_t ZSTD_compressBlock_btopt_dictMatchState(
         ZSTD_MatchState_t* ms, SeqStore_t* seqStore, U32 rep[ZSTD_REP_NUM],
         const void* src, size_t srcSize)
 {
     return ZSTD_compressBlock_opt0(ms, seqStore, rep, src, srcSize, ZSTD_dictMatchState);
 }
+#endif /* ZSTD_EXCLUDE_DICTMATCHSTATE_BLOCK_COMPRESSORS */
 
 size_t ZSTD_compressBlock_btopt_extDict(
         ZSTD_MatchState_t* ms, SeqStore_t* seqStore, U32 rep[ZSTD_REP_NUM],
@@ -1552,12 +1560,14 @@ size_t ZSTD_compressBlock_btopt_extDict(
 #endif
 
 #ifndef ZSTD_EXCLUDE_BTULTRA_BLOCK_COMPRESSOR
+#ifndef ZSTD_EXCLUDE_DICTMATCHSTATE_BLOCK_COMPRESSORS
 size_t ZSTD_compressBlock_btultra_dictMatchState(
         ZSTD_MatchState_t* ms, SeqStore_t* seqStore, U32 rep[ZSTD_REP_NUM],
         const void* src, size_t srcSize)
 {
     return ZSTD_compressBlock_opt2(ms, seqStore, rep, src, srcSize, ZSTD_dictMatchState);
 }
+#endif /* ZSTD_EXCLUDE_DICTMATCHSTATE_BLOCK_COMPRESSORS */
 
 size_t ZSTD_compressBlock_btultra_extDict(
         ZSTD_MatchState_t* ms, SeqStore_t* seqStore, U32 rep[ZSTD_REP_NUM],

@@ -1832,6 +1832,7 @@ size_t ZSTD_compressBlock_greedy(
     return ZSTD_compressBlock_lazy_generic(ms, seqStore, rep, src, srcSize, search_hashChain, 0, ZSTD_noDict);
 }
 
+#ifndef ZSTD_EXCLUDE_DICTMATCHSTATE_BLOCK_COMPRESSORS
 size_t ZSTD_compressBlock_greedy_dictMatchState(
         ZSTD_MatchState_t* ms, SeqStore_t* seqStore, U32 rep[ZSTD_REP_NUM],
         void const* src, size_t srcSize)
@@ -1845,6 +1846,7 @@ size_t ZSTD_compressBlock_greedy_dedicatedDictSearch(
 {
     return ZSTD_compressBlock_lazy_generic(ms, seqStore, rep, src, srcSize, search_hashChain, 0, ZSTD_dedicatedDictSearch);
 }
+#endif /* ZSTD_EXCLUDE_DICTMATCHSTATE_BLOCK_COMPRESSORS */
 
 size_t ZSTD_compressBlock_greedy_row(
         ZSTD_MatchState_t* ms, SeqStore_t* seqStore, U32 rep[ZSTD_REP_NUM],
@@ -1853,6 +1855,7 @@ size_t ZSTD_compressBlock_greedy_row(
     return ZSTD_compressBlock_lazy_generic(ms, seqStore, rep, src, srcSize, search_rowHash, 0, ZSTD_noDict);
 }
 
+#ifndef ZSTD_EXCLUDE_DICTMATCHSTATE_BLOCK_COMPRESSORS
 size_t ZSTD_compressBlock_greedy_dictMatchState_row(
         ZSTD_MatchState_t* ms, SeqStore_t* seqStore, U32 rep[ZSTD_REP_NUM],
         void const* src, size_t srcSize)
@@ -1866,6 +1869,7 @@ size_t ZSTD_compressBlock_greedy_dedicatedDictSearch_row(
 {
     return ZSTD_compressBlock_lazy_generic(ms, seqStore, rep, src, srcSize, search_rowHash, 0, ZSTD_dedicatedDictSearch);
 }
+#endif /* ZSTD_EXCLUDE_DICTMATCHSTATE_BLOCK_COMPRESSORS */
 #endif
 
 #ifndef ZSTD_EXCLUDE_LAZY_BLOCK_COMPRESSOR
@@ -1876,6 +1880,7 @@ size_t ZSTD_compressBlock_lazy(
     return ZSTD_compressBlock_lazy_generic(ms, seqStore, rep, src, srcSize, search_hashChain, 1, ZSTD_noDict);
 }
 
+#ifndef ZSTD_EXCLUDE_DICTMATCHSTATE_BLOCK_COMPRESSORS
 size_t ZSTD_compressBlock_lazy_dictMatchState(
         ZSTD_MatchState_t* ms, SeqStore_t* seqStore, U32 rep[ZSTD_REP_NUM],
         void const* src, size_t srcSize)
@@ -1889,6 +1894,7 @@ size_t ZSTD_compressBlock_lazy_dedicatedDictSearch(
 {
     return ZSTD_compressBlock_lazy_generic(ms, seqStore, rep, src, srcSize, search_hashChain, 1, ZSTD_dedicatedDictSearch);
 }
+#endif /* ZSTD_EXCLUDE_DICTMATCHSTATE_BLOCK_COMPRESSORS */
 
 size_t ZSTD_compressBlock_lazy_row(
         ZSTD_MatchState_t* ms, SeqStore_t* seqStore, U32 rep[ZSTD_REP_NUM],
@@ -1897,6 +1903,7 @@ size_t ZSTD_compressBlock_lazy_row(
     return ZSTD_compressBlock_lazy_generic(ms, seqStore, rep, src, srcSize, search_rowHash, 1, ZSTD_noDict);
 }
 
+#ifndef ZSTD_EXCLUDE_DICTMATCHSTATE_BLOCK_COMPRESSORS
 size_t ZSTD_compressBlock_lazy_dictMatchState_row(
         ZSTD_MatchState_t* ms, SeqStore_t* seqStore, U32 rep[ZSTD_REP_NUM],
         void const* src, size_t srcSize)
@@ -1910,6 +1917,7 @@ size_t ZSTD_compressBlock_lazy_dedicatedDictSearch_row(
 {
     return ZSTD_compressBlock_lazy_generic(ms, seqStore, rep, src, srcSize, search_rowHash, 1, ZSTD_dedicatedDictSearch);
 }
+#endif /* ZSTD_EXCLUDE_DICTMATCHSTATE_BLOCK_COMPRESSORS */
 #endif
 
 #ifndef ZSTD_EXCLUDE_LAZY2_BLOCK_COMPRESSOR
@@ -1920,6 +1928,7 @@ size_t ZSTD_compressBlock_lazy2(
     return ZSTD_compressBlock_lazy_generic(ms, seqStore, rep, src, srcSize, search_hashChain, 2, ZSTD_noDict);
 }
 
+#ifndef ZSTD_EXCLUDE_DICTMATCHSTATE_BLOCK_COMPRESSORS
 size_t ZSTD_compressBlock_lazy2_dictMatchState(
         ZSTD_MatchState_t* ms, SeqStore_t* seqStore, U32 rep[ZSTD_REP_NUM],
         void const* src, size_t srcSize)
@@ -1933,6 +1942,7 @@ size_t ZSTD_compressBlock_lazy2_dedicatedDictSearch(
 {
     return ZSTD_compressBlock_lazy_generic(ms, seqStore, rep, src, srcSize, search_hashChain, 2, ZSTD_dedicatedDictSearch);
 }
+#endif /* ZSTD_EXCLUDE_DICTMATCHSTATE_BLOCK_COMPRESSORS */
 
 size_t ZSTD_compressBlock_lazy2_row(
         ZSTD_MatchState_t* ms, SeqStore_t* seqStore, U32 rep[ZSTD_REP_NUM],
@@ -1941,6 +1951,7 @@ size_t ZSTD_compressBlock_lazy2_row(
     return ZSTD_compressBlock_lazy_generic(ms, seqStore, rep, src, srcSize, search_rowHash, 2, ZSTD_noDict);
 }
 
+#ifndef ZSTD_EXCLUDE_DICTMATCHSTATE_BLOCK_COMPRESSORS
 size_t ZSTD_compressBlock_lazy2_dictMatchState_row(
         ZSTD_MatchState_t* ms, SeqStore_t* seqStore, U32 rep[ZSTD_REP_NUM],
         void const* src, size_t srcSize)
@@ -1954,6 +1965,7 @@ size_t ZSTD_compressBlock_lazy2_dedicatedDictSearch_row(
 {
     return ZSTD_compressBlock_lazy_generic(ms, seqStore, rep, src, srcSize, search_rowHash, 2, ZSTD_dedicatedDictSearch);
 }
+#endif /* ZSTD_EXCLUDE_DICTMATCHSTATE_BLOCK_COMPRESSORS */
 #endif
 
 #ifndef ZSTD_EXCLUDE_BTLAZY2_BLOCK_COMPRESSOR
@@ -1964,12 +1976,14 @@ size_t ZSTD_compressBlock_btlazy2(
     return ZSTD_compressBlock_lazy_generic(ms, seqStore, rep, src, srcSize, search_binaryTree, 2, ZSTD_noDict);
 }
 
+#ifndef ZSTD_EXCLUDE_DICTMATCHSTATE_BLOCK_COMPRESSORS
 size_t ZSTD_compressBlock_btlazy2_dictMatchState(
         ZSTD_MatchState_t* ms, SeqStore_t* seqStore, U32 rep[ZSTD_REP_NUM],
         void const* src, size_t srcSize)
 {
     return ZSTD_compressBlock_lazy_generic(ms, seqStore, rep, src, srcSize, search_binaryTree, 2, ZSTD_dictMatchState);
 }
+#endif /* ZSTD_EXCLUDE_DICTMATCHSTATE_BLOCK_COMPRESSORS */
 #endif
 
 #if !defined(ZSTD_EXCLUDE_GREEDY_BLOCK_COMPRESSOR) \
