@@ -1391,6 +1391,48 @@ static int basicUnitTests(U32 const seed, double compressibility)
         ZSTD_freeCCtx(cctx);
     }
 
+#ifdef ZSTD_EXCLUDE_LONG_DISTANCE_MATCHER
+    DISPLAYLEVEL(3, "test%3i : a request for long distance matching is ignored when it is compiled out : ", testNb++);
+    {   ZSTD_CCtx* const cctx = ZSTD_createCCtx();
+        ZSTD_CCtx* const cctxLdm = ZSTD_createCCtx();
+        size_t const srcSize = 4 MB;
+        size_t const dstCapacity = ZSTD_compressBound(srcSize);
+        void* const src = malloc(srcSize);
+        void* const dst = malloc(dstCapacity);
+        void* const dstLdm = malloc(dstCapacity);
+        void* const recon = malloc(srcSize);
+        size_t cSize, cSizeLdm;
+        int value = -1;
+        RDG_genBuffer(src, srcSize, 0.5, 0.5, seed);
+        memcpy((char*)src + srcSize / 2, src, srcSize / 4);   /* a long distance repetition */
+
+        CHECK_Z(ZSTD_CCtx_setParameter(cctxLdm, ZSTD_c_enableLongDistanceMatching, ZSTD_ps_enable));
+        CHECK_Z(ZSTD_CCtx_getParameter(cctxLdm, ZSTD_c_enableLongDistanceMatching, &value));
+        CHECK_EQ(value, (int)ZSTD_ps_disable);
+        CHECK_Z(ZSTD_CCtx_setParameter(cctxLdm, ZSTD_c_compressionLevel, 19));
+        CHECK_Z(ZSTD_CCtx_setParameter(cctx, ZSTD_c_enableLongDistanceMatching, ZSTD_ps_disable));
+        CHECK_Z(ZSTD_CCtx_setParameter(cctx, ZSTD_c_compressionLevel, 19));
+
+        cSizeLdm = ZSTD_compress2(cctxLdm, dstLdm, dstCapacity, src, srcSize);
+        CHECK_Z(cSizeLdm);
+        cSize = ZSTD_compress2(cctx, dst, dstCapacity, src, srcSize);
+        CHECK_Z(cSize);
+        /* same window, same bytes as without the request */
+        CHECK_EQ(cSize, cSizeLdm);
+        CHECK(!memcmp(dst, dstLdm, cSize));
+        CHECK_EQ(ZSTD_decompress(recon, srcSize, dstLdm, cSizeLdm), srcSize);
+        CHECK(!memcmp(recon, src, srcSize));
+
+        ZSTD_freeCCtx(cctx);
+        ZSTD_freeCCtx(cctxLdm);
+        free(src);
+        free(dst);
+        free(dstLdm);
+        free(recon);
+    }
+    DISPLAYLEVEL(3, "OK \n");
+#endif
+
     DISPLAYLEVEL(3, "test%3i : ldm fill dict out-of-bounds check", testNb++);
     {
         ZSTD_CCtx* const cctx = ZSTD_createCCtx();
@@ -1689,10 +1731,12 @@ static int basicUnitTests(U32 const seed, double compressibility)
         assert(reconSize == size);
         assert(!memcmp(recon, src, size));
 
+#ifndef ZSTD_EXCLUDE_LONG_DISTANCE_MATCHER
         /* make sure that refPrefixCompressedSize is significantly greater */
         assert(refPrefixCompressedSize > 10 * refPrefixLdmCompressedSize);
         /* make sure the ldm compressed size is less than 1% of original */
         assert((double)refPrefixLdmCompressedSize / (double)size < 0.01);
+#endif
 
         ZSTD_freeDCtx(dctx);
         ZSTD_freeCCtx(cctx);

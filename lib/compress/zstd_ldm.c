@@ -14,6 +14,9 @@
 #include "../common/xxhash.h"
 #include "zstd_fast.h"          /* ZSTD_fillHashTable() */
 #include "zstd_double_fast.h"   /* ZSTD_fillDoubleHashTable() */
+
+#ifndef ZSTD_EXCLUDE_LONG_DISTANCE_MATCHER
+
 #include "zstd_ldm_geartab.h"
 
 #define LDM_BUCKET_SIZE_LOG 4
@@ -747,3 +750,5 @@ size_t ZSTD_ldm_blockCompress(RawSeqStore_t* rawSeqStore,
     /* Compress the last literals */
     return blockCompressor(ms, seqStore, rep, ip, iend - ip);
 }
+
+#endif /* ZSTD_EXCLUDE_LONG_DISTANCE_MATCHER */

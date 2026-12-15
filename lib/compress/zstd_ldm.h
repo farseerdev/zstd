@@ -20,6 +20,74 @@
 
 #define ZSTD_LDM_DEFAULT_WINDOW_LOG ZSTD_WINDOWLOG_LIMIT_DEFAULT
 
+#ifdef ZSTD_EXCLUDE_LONG_DISTANCE_MATCHER
+
+/* Long distance matching is not compiled in. ZSTD_ps_enable never survives the
+ * resolution of the LDM parameter (see ZSTD_resolveEnableLdm()), so every caller
+ * is behind a check that is never true at run time and these are only here to
+ * keep those branches compiling. */
+
+MEM_STATIC void ZSTD_ldm_fillHashTable(
+            ldmState_t* state, const BYTE* ip,
+            const BYTE* iend, ldmParams_t const* params)
+{
+    (void)state; (void)ip; (void)iend; (void)params;
+    assert(0);
+}
+
+MEM_STATIC size_t ZSTD_ldm_generateSequences(
+            ldmState_t* ldms, RawSeqStore_t* sequences,
+            ldmParams_t const* params, void const* src, size_t srcSize)
+{
+    (void)ldms; (void)sequences; (void)params; (void)src; (void)srcSize;
+    assert(0);
+    return ERROR(GENERIC);
+}
+
+MEM_STATIC size_t ZSTD_ldm_blockCompress(RawSeqStore_t* rawSeqStore,
+            ZSTD_MatchState_t* ms, SeqStore_t* seqStore, U32 rep[ZSTD_REP_NUM],
+            ZSTD_ParamSwitch_e useRowMatchFinder,
+            void const* src, size_t srcSize)
+{
+    (void)rawSeqStore; (void)ms; (void)seqStore; (void)rep; (void)useRowMatchFinder; (void)src;
+    assert(0);
+    return srcSize;   /* everything is left as literals */
+}
+
+/* The raw sequence store is only ever filled by long distance matching, so it
+ * is empty and there is nothing to skip. */
+MEM_STATIC void ZSTD_ldm_skipSequences(RawSeqStore_t* rawSeqStore, size_t srcSize,
+    U32 const minMatch)
+{
+    (void)rawSeqStore; (void)srcSize; (void)minMatch;
+}
+
+MEM_STATIC void ZSTD_ldm_skipRawSeqStoreBytes(RawSeqStore_t* rawSeqStore, size_t nbBytes)
+{
+    (void)rawSeqStore; (void)nbBytes;
+}
+
+MEM_STATIC size_t ZSTD_ldm_getTableSize(ldmParams_t params)
+{
+    (void)params;
+    return 0;
+}
+
+MEM_STATIC size_t ZSTD_ldm_getMaxNbSeq(ldmParams_t params, size_t maxChunkSize)
+{
+    (void)params; (void)maxChunkSize;
+    return 0;
+}
+
+MEM_STATIC void ZSTD_ldm_adjustParameters(ldmParams_t* params,
+                               ZSTD_compressionParameters const* cParams)
+{
+    (void)params; (void)cParams;
+    assert(0);
+}
+
+#else  /* !ZSTD_EXCLUDE_LONG_DISTANCE_MATCHER */
+
 void ZSTD_ldm_fillHashTable(
             ldmState_t* state, const BYTE* ip,
             const BYTE* iend, ldmParams_t const* params);
@@ -105,5 +173,7 @@ size_t ZSTD_ldm_getMaxNbSeq(ldmParams_t params, size_t maxChunkSize);
  */
 void ZSTD_ldm_adjustParameters(ldmParams_t* params,
                                ZSTD_compressionParameters const* cParams);
+
+#endif /* ZSTD_EXCLUDE_LONG_DISTANCE_MATCHER */
 
 #endif /* ZSTD_FAST_H */
