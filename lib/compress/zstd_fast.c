@@ -478,6 +478,8 @@ size_t ZSTD_compressBlock_fast(
     }
 }
 
+#ifndef ZSTD_EXCLUDE_DICTMATCHSTATE_BLOCK_COMPRESSORS
+
 FORCE_INLINE_TEMPLATE
 ZSTD_ALLOW_POINTER_OVERFLOW_ATTR
 size_t ZSTD_compressBlock_fast_dictMatchState_generic(
@@ -702,6 +704,8 @@ size_t ZSTD_compressBlock_fast_dictMatchState(
         return ZSTD_compressBlock_fast_dictMatchState_7_0(ms, seqStore, rep, src, srcSize);
     }
 }
+
+#endif /* ZSTD_EXCLUDE_DICTMATCHSTATE_BLOCK_COMPRESSORS */
 
 
 static

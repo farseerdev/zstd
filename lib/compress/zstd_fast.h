@@ -20,9 +20,14 @@ void ZSTD_fillHashTable(ZSTD_MatchState_t* ms,
 size_t ZSTD_compressBlock_fast(
         ZSTD_MatchState_t* ms, SeqStore_t* seqStore, U32 rep[ZSTD_REP_NUM],
         void const* src, size_t srcSize);
+#ifndef ZSTD_EXCLUDE_DICTMATCHSTATE_BLOCK_COMPRESSORS
 size_t ZSTD_compressBlock_fast_dictMatchState(
         ZSTD_MatchState_t* ms, SeqStore_t* seqStore, U32 rep[ZSTD_REP_NUM],
         void const* src, size_t srcSize);
+#define ZSTD_COMPRESSBLOCK_FAST_DICTMATCHSTATE ZSTD_compressBlock_fast_dictMatchState
+#else
+#define ZSTD_COMPRESSBLOCK_FAST_DICTMATCHSTATE NULL
+#endif
 size_t ZSTD_compressBlock_fast_extDict(
         ZSTD_MatchState_t* ms, SeqStore_t* seqStore, U32 rep[ZSTD_REP_NUM],
         void const* src, size_t srcSize);

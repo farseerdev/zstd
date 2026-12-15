@@ -323,6 +323,8 @@ _match_stored:
 }
 
 
+#ifndef ZSTD_EXCLUDE_DICTMATCHSTATE_BLOCK_COMPRESSORS
+
 FORCE_INLINE_TEMPLATE
 ZSTD_ALLOW_POINTER_OVERFLOW_ATTR
 size_t ZSTD_compressBlock_doubleFast_dictMatchState_generic(
@@ -545,6 +547,7 @@ _match_stored:
     /* Return the last literals size */
     return (size_t)(iend - anchor);
 }
+#endif /* ZSTD_EXCLUDE_DICTMATCHSTATE_BLOCK_COMPRESSORS */
 
 #define ZSTD_GEN_DFAST_FN(dictMode, mls)                                                                 \
     static size_t ZSTD_compressBlock_doubleFast_##dictMode##_##mls(                                      \
@@ -559,10 +562,12 @@ ZSTD_GEN_DFAST_FN(noDict, 5)
 ZSTD_GEN_DFAST_FN(noDict, 6)
 ZSTD_GEN_DFAST_FN(noDict, 7)
 
+#ifndef ZSTD_EXCLUDE_DICTMATCHSTATE_BLOCK_COMPRESSORS
 ZSTD_GEN_DFAST_FN(dictMatchState, 4)
 ZSTD_GEN_DFAST_FN(dictMatchState, 5)
 ZSTD_GEN_DFAST_FN(dictMatchState, 6)
 ZSTD_GEN_DFAST_FN(dictMatchState, 7)
+#endif
 
 
 size_t ZSTD_compressBlock_doubleFast(
@@ -585,6 +590,7 @@ size_t ZSTD_compressBlock_doubleFast(
 }
 
 
+#ifndef ZSTD_EXCLUDE_DICTMATCHSTATE_BLOCK_COMPRESSORS
 size_t ZSTD_compressBlock_doubleFast_dictMatchState(
         ZSTD_MatchState_t* ms, SeqStore_t* seqStore, U32 rep[ZSTD_REP_NUM],
         void const* src, size_t srcSize)
@@ -603,6 +609,7 @@ size_t ZSTD_compressBlock_doubleFast_dictMatchState(
         return ZSTD_compressBlock_doubleFast_dictMatchState_7(ms, seqStore, rep, src, srcSize);
     }
 }
+#endif
 
 
 static
