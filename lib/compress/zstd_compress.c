@@ -2318,6 +2318,7 @@ void ZSTD_invalidateRepCodes(ZSTD_CCtx* cctx) {
     assert(!ZSTD_window_hasExtDict(cctx->blockState.matchState.window));
 }
 
+#ifndef ZSTD_EXCLUDE_DICTMATCHSTATE_BLOCK_COMPRESSORS
 /* These are the approximate sizes for each strategy past which copying the
  * dictionary tables into the working context is faster than using them
  * in-place.
@@ -2334,11 +2335,18 @@ static const size_t attachDictSizeCutoffs[ZSTD_STRATEGY_MAX+1] = {
     8 KB,  /* ZSTD_btultra */
     8 KB   /* ZSTD_btultra2 */
 };
+#endif /* ZSTD_EXCLUDE_DICTMATCHSTATE_BLOCK_COMPRESSORS */
 
 static int ZSTD_shouldAttachDict(const ZSTD_CDict* cdict,
                                  const ZSTD_CCtx_params* params,
                                  U64 pledgedSrcSize)
 {
+#ifdef ZSTD_EXCLUDE_DICTMATCHSTATE_BLOCK_COMPRESSORS
+    /* The block compressors that search an attached dictionary are not
+     * compiled in: the library always copies the dictionary into the working context. */
+    (void)cdict; (void)params; (void)pledgedSrcSize;
+    return 0;
+#else
     size_t cutoff = attachDictSizeCutoffs[cdict->matchState.cParams.strategy];
     int const dedicatedDictSearch = cdict->matchState.dedicatedDictSearch;
     return dedicatedDictSearch
@@ -2348,6 +2356,7 @@ static int ZSTD_shouldAttachDict(const ZSTD_CDict* cdict,
           && params->attachDictPref != ZSTD_dictForceCopy
           && !params->forceWindow ); /* dictMatchState isn't correctly
                                       * handled in _enforceMaxDist */
+#endif /* ZSTD_EXCLUDE_DICTMATCHSTATE_BLOCK_COMPRESSORS */
 }
 
 static size_t
@@ -3120,8 +3129,8 @@ ZSTD_BlockCompressor_f ZSTD_selectBlockCompressor(ZSTD_strategy strat, ZSTD_Para
           ZSTD_COMPRESSBLOCK_BTULTRA_EXTDICT,
           ZSTD_COMPRESSBLOCK_BTULTRA_EXTDICT
         },
-        { ZSTD_compressBlock_fast_dictMatchState  /* default for 0 */,
-          ZSTD_compressBlock_fast_dictMatchState,
+        { ZSTD_COMPRESSBLOCK_FAST_DICTMATCHSTATE  /* default for 0 */,
+          ZSTD_COMPRESSBLOCK_FAST_DICTMATCHSTATE,
           ZSTD_COMPRESSBLOCK_DOUBLEFAST_DICTMATCHSTATE,
           ZSTD_COMPRESSBLOCK_GREEDY_DICTMATCHSTATE,
           ZSTD_COMPRESSBLOCK_LAZY_DICTMATCHSTATE,
@@ -5699,6 +5708,12 @@ ZSTD_CDict* ZSTD_createCDict_advanced2(
 
     DEBUGLOG(3, "ZSTD_createCDict_advanced2, dictSize=%u, mode=%u", (unsigned)dictSize, (unsigned)dictContentType);
     if (!customMem.customAlloc ^ !customMem.customFree) return NULL;
+
+#ifdef ZSTD_EXCLUDE_DICTMATCHSTATE_BLOCK_COMPRESSORS
+    /* A dedicated dictionary search structure is only usable through an
+     * attached dictionary, which is not supported in this build. */
+    cctxParams.enableDedicatedDictSearch = 0;
+#endif
 
     if (cctxParams.enableDedicatedDictSearch) {
         cParams = ZSTD_dedicatedDictSearch_getCParams(

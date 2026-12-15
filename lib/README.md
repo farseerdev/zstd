@@ -147,6 +147,21 @@ The file structure is designed to make this selection manually achievable for an
   `ZSTD_LIB_EXCLUDE_COMPRESSORS_GREEDY_AND_UP=1`, at the cost of an additional
   ~20KB or so.
 
+  Programs that never compress with a dictionary can additionally define
+  `ZSTD_EXCLUDE_DICTMATCHSTATE_BLOCK_COMPRESSORS`. It removes the block
+  compressors that search an attached dictionary in place (the `dictMatchState`
+  and `dedicatedDictSearch` variants of every strategy), which are among the
+  largest compression functions. Dictionaries keep working: the library always
+  copies them into the compression context instead of attaching them (as with
+  `ZSTD_c_forceAttachDict` set to `ZSTD_dictForceCopy`). Compressing small
+  inputs with a dictionary is then slower, and the compressed output differs
+  from a default build and can be larger, notably for inputs much bigger than
+  the dictionary, because the tables are sized for the dictionary. The result
+  stays decodable by any decoder. Compressing without a dictionary is
+  unaffected and produces identical output.
+  This macro has no `make` switch of its own; pass it through `CFLAGS`
+  (e.g. `CPPFLAGS=-DZSTD_EXCLUDE_DICTMATCHSTATE_BLOCK_COMPRESSORS`).
+
   For squeezing the last ounce of size out, you can also define
   `ZSTD_NO_INLINE`, which disables inlining, and `ZSTD_STRIP_ERROR_STRINGS`,
   which removes the error messages that are otherwise returned by
