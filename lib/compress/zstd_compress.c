@@ -289,8 +289,14 @@ static int ZSTD_allocateChainTable(const ZSTD_strategy strategy,
  */
 static ZSTD_ParamSwitch_e ZSTD_resolveEnableLdm(ZSTD_ParamSwitch_e mode,
                                  const ZSTD_compressionParameters* const cParams) {
+#ifdef ZSTD_EXCLUDE_LONG_DISTANCE_MATCHER
+    /* Long distance matching is not compiled in. */
+    (void)mode; (void)cParams;
+    return ZSTD_ps_disable;
+#else
     if (mode != ZSTD_ps_auto) return mode;
     return (cParams->strategy >= ZSTD_btopt && cParams->windowLog >= 27) ? ZSTD_ps_enable : ZSTD_ps_disable;
+#endif
 }
 
 static int ZSTD_resolveExternalSequenceValidation(int mode) {
@@ -934,7 +940,14 @@ size_t ZSTD_CCtxParams_setParameter(ZSTD_CCtx_params* CCtxParams,
 
     case ZSTD_c_enableLongDistanceMatching :
         BOUNDCHECK(ZSTD_c_enableLongDistanceMatching, value);
+#ifdef ZSTD_EXCLUDE_LONG_DISTANCE_MATCHER
+        /* Long distance matching is not compiled in: a request for it is
+         * ignored (like a strategy that is excluded), so it must not take
+         * the larger window it implies either. */
+        CCtxParams->ldmParams.enableLdm = ZSTD_ps_disable;
+#else
         CCtxParams->ldmParams.enableLdm = (ZSTD_ParamSwitch_e)value;
+#endif
         return CCtxParams->ldmParams.enableLdm;
 
     case ZSTD_c_ldmHashLog :

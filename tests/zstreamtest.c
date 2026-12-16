@@ -2162,6 +2162,7 @@ static int basicUnitTests(U32 seed, double compressibility, int bigTests)
         CHECK_Z(ZSTD_CCtx_setParameter(zc, ZSTD_c_enableSeqProducerFallback, 0));
         CHECK_Z(ZSTD_compressCCtx(zc, dstBuf, dstBufSize, CNBuffer, CNBufferSize, 3));
 
+#ifndef ZSTD_EXCLUDE_LONG_DISTANCE_MATCHER
         /* Test that compression returns the correct error with LDM */
         CHECK_Z(ZSTD_CCtx_reset(zc, ZSTD_reset_session_and_parameters));
         {
@@ -2175,6 +2176,7 @@ static int basicUnitTests(U32 seed, double compressibility, int bigTests)
                 "EMF: Wrong error code: %s", ZSTD_getErrorName(res)
             );
         }
+#endif
 
 #ifdef ZSTD_MULTITHREAD
         /* Test that compression returns the correct error with nbWorkers > 0 */

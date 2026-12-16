@@ -162,6 +162,19 @@ The file structure is designed to make this selection manually achievable for an
   This macro has no `make` switch of its own; pass it through `CFLAGS`
   (e.g. `CPPFLAGS=-DZSTD_EXCLUDE_DICTMATCHSTATE_BLOCK_COMPRESSORS`).
 
+  Programs that never ask for long distance matching can define
+  `ZSTD_EXCLUDE_LONG_DISTANCE_MATCHER`, which removes `zstd_ldm.c` from the
+  build (its table of rolling hash constants included). A request to enable it
+  (`ZSTD_c_enableLongDistanceMatching`) is then ignored, like a strategy that
+  was excluded with one of the macros above: it reads back as disabled and the
+  window size is not enlarged for it. The default build would have turned long
+  distance matching on by itself only for the strongest strategies
+  (`ZSTD_btopt` and up) with a window of at least 128 MB, and it matters for
+  very large inputs with repetitions far apart. The compressed output stays
+  decodable by any decoder, and is identical to a default build wherever the
+  default build would not have used long distance matching. Like the other
+  exclusion macros it has no `make` switch of its own.
+
   For squeezing the last ounce of size out, you can also define
   `ZSTD_NO_INLINE`, which disables inlining, and `ZSTD_STRIP_ERROR_STRINGS`,
   which removes the error messages that are otherwise returned by
